@@ -149,6 +149,33 @@ footer{text-align:center;margin:26px 0 0;color:#77766e;font:italic 13px Georgia,
  .reading{min-height:66px}
  .tools{padding:19px 17px}
 }
+
+/* Header refinement: quieter wordmark, centered highlighted date */
+header{
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  padding:2px 2px 22px;
+}
+.brand-wrap{gap:8px}
+.brand-mark{width:32px;height:32px;font-size:19px}
+.brand{font-size:23px;letter-spacing:-.7px}
+.motto{font-size:9px;margin-top:3px}
+.date{
+  min-width:0;
+  width:max-content;
+  max-width:100%;
+  text-align:center;
+  padding:10px 20px 11px;
+  border:1px solid #d5dfd2;
+  border-radius:15px;
+  background:var(--sage);
+  box-shadow:0 4px 12px rgba(18,60,46,.07);
+}
+.weekday{font-size:25px;color:var(--forest);font-weight:600}
+.full-date{font-size:12px;color:#526b5b;margin-top:4px}
+
 </style>
 </head>
 
