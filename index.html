@@ -36,6 +36,11 @@ header{position:relative;display:flex;align-items:center;gap:10px;margin-bottom:
 .day{display:flex;align-items:center;justify-content:space-between;margin:4px 0}
 .day button{font-size:22px;color:var(--accent)}
 h1{font:400 24px Georgia,serif;margin:0}
+.when{position:relative}
+#title{font:inherit;color:inherit;padding:0 12px}
+#pick{position:absolute;left:0;bottom:0;width:100%;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+#hint{margin:0 0 8px;text-align:center;color:var(--mute);font-size:13px}
+#back{display:block;margin:-6px auto 4px;color:var(--accent);font-size:14px}
 .segments{display:flex;gap:5px;margin:0 0 12px}
 .segments i{flex:1;height:5px;border-radius:5px;background:var(--line);transition:background .25s}
 .row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;transition:transform .1s,background .2s}
@@ -78,7 +83,9 @@ progress::-webkit-progress-bar{background:var(--line);border-radius:5px}progress
 </header>
 
 <div id="home">
- <nav class="day"><button id="prev" aria-label="Previous day">‹</button><h1 id="title"></h1><button id="next" aria-label="Next day">›</button></nav>
+ <nav class="day"><button id="prev" aria-label="Previous day">‹</button><div class="when"><h1><button type="button" id="title" aria-label="Change date"></button></h1><input type="date" id="pick" tabindex="-1" aria-hidden="true"></div><button id="next" aria-label="Next day">›</button></nav>
+ <p id="hint" hidden></p>
+ <button type="button" id="back" hidden>Back to today</button>
  <div class="segments" id="segments" aria-hidden="true"></div>
  <div id="list"></div>
  <button id="missed"></button>
@@ -116,7 +123,7 @@ const done=new Set(state.checked);
 function save(){state.checked=[...done];try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast("Could not save on this device")}}
 const offset=()=>Math.round((date(iso(new Date()))-date(PLAN[0].date))/86400000);
 const clamp=n=>Math.max(0,Math.min(PLAN.length-1,n));
-let today=iso(new Date()),day=clamp(offset()),timer;
+let today=iso(new Date()),day=clamp(offset()),atToday=true,timer;
 
 const count=d=>TRACKS.filter((_,t)=>done.has(`${d}-${t}`)).length;
 const mins=e=>Number(e&&e.time)||0;
@@ -146,7 +153,14 @@ function header(){
  return i;
 }
 function render(){
- $("title").textContent=day===offset()?"Today":date(PLAN[day].date).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+ const shown=date(atToday?today:PLAN[day].date);
+ $("title").textContent=shown.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",...(shown.getFullYear()!==date(today).getFullYear()&&{year:"numeric"})});
+ $("pick").value=iso(shown);$("pick").min=today<PLAN[0].date?today:PLAN[0].date;$("pick").max=PLAN[PLAN.length-1].date;
+ // Outside the plan's dates, say which readings are on screen.
+ const outside=atToday&&PLAN[day].date!==today;
+ $("hint").hidden=!outside;
+ $("hint").textContent=outside?(offset()<0?`Plan starts ${date(PLAN[0].date).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}. First readings shown.`:"The plan has ended. Last readings shown."):"";
+ $("back").hidden=atToday;
  $("prev").disabled=day===0;$("next").disabled=day===PLAN.length-1;
  $("segments").replaceChildren(...TRACKS.map((_,i)=>{const s=el("i");if(i<count(day))s.style.background="var(--accent)";return s}));
  $("list").replaceChildren(...PLAN[day].readings.map((r,t)=>{
@@ -172,7 +186,7 @@ function render(){
  for(let d=0;d<Math.min(offset(),PLAN.length);d++)if(count(d)<5)missed.push(d);
  $("missed").hidden=!missed.length||missed[0]===day;
  $("missed").textContent=`${missed.length} to catch up ›`;
- $("missed").onclick=()=>{day=missed[0];render()};
+ $("missed").onclick=()=>{day=missed[0];atToday=false;render()};
  header();
 }
 function loadNote(){const e=state.daily[today]||{};$("notes").value=e.notes||"";$("time").value=mins(e)}
@@ -242,10 +256,15 @@ $("install").onclick=async()=>{
 };
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("notes").oninput=saveNote;
-$("prev").onclick=()=>{day=clamp(day-1);render()};
-$("next").onclick=()=>{day=clamp(day+1);render()};
+const go=n=>{day=clamp(n);atToday=false;render()};
+const goToday=()=>{day=clamp(offset());atToday=true;render()};
+$("prev").onclick=()=>go(day-1);
+$("next").onclick=()=>go(atToday&&offset()<0?0:day+1);
+$("back").onclick=goToday;
+$("title").onclick=()=>{try{$("pick").showPicker()}catch(e){$("pick").focus();$("pick").click()}};
+$("pick").onchange=()=>{const v=$("pick").value;if(!v||v===today)goToday();else go(Math.round((date(v)-date(PLAN[0].date))/86400000))};
 addEventListener("hashchange",route);
-document.addEventListener("visibilitychange",()=>{if(document.hidden||iso(new Date())===today)return;today=iso(new Date());day=clamp(offset());loadNote();route()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden||iso(new Date())===today)return;today=iso(new Date());day=clamp(offset());atToday=true;loadNote();route()});
 theme();loadNote();route();
 </script>
 </body>
