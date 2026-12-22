@@ -15,7 +15,7 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:24px}
 .when{margin-left:auto;text-align:right}
 .track{display:block;font:12px system-ui,sans-serif;color:var(--mute);text-decoration:none}
 .time{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
-.time input{width:90px;text-align:right}
+.time #time{width:90px;text-align:right}
 footer{margin-top:24px;text-align:center;color:var(--mute);font:italic 13px Georgia,serif}
 nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-width:44px;min-height:44px}
@@ -23,9 +23,8 @@ button:disabled{opacity:.2}
 h1{font:400 26px Georgia,serif;margin:0;text-align:center}
 label.row{display:flex;justify-content:space-between;align-items:center;min-height:62px;border-bottom:1px solid var(--line);font:21px Georgia,serif;cursor:pointer}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink)}
-input:checked+span{color:var(--mute);text-decoration:line-through}
 label.row span{order:-1}
-label.row:has(:checked) span{color:var(--mute);text-decoration:line-through}
+label.row:has(:checked) .chapter{color:var(--mute);text-decoration:line-through}
 #missed{display:block;margin:16px auto 0;color:var(--mute);font-size:14px}
 details{margin-top:32px;color:var(--mute);font-size:14px}
 summary{cursor:pointer;min-height:44px;list-style:none;text-align:center;line-height:44px}
@@ -71,7 +70,8 @@ function render(){
   const id=`${day}-${t}`,row=document.createElement("label"),box=document.createElement("input"),name=document.createElement("span");
   row.className="row";box.type="checkbox";box.checked=state.checked.includes(id);
   const group=document.createElement("small");group.className="track";group.textContent=TRACKS[t];
-  name.append(group,r.split(/\s*•/)[0]);
+  const chapter=document.createElement("span");chapter.className="chapter";chapter.textContent=r.split(/\s*•/)[0];
+  name.append(group,chapter);
   box.onchange=()=>{state.checked=state.checked.filter(x=>x!==id);if(box.checked)state.checked.push(id);save();render()};
   row.append(box,name);return row;
  }));
