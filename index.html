@@ -150,32 +150,48 @@ footer{text-align:center;margin:26px 0 0;color:#77766e;font:italic 13px Georgia,
  .tools{padding:19px 17px}
 }
 
-/* Header refinement: quieter wordmark, centered highlighted date */
+/* Compact header: keep the wordmark left and center only the date */
 header{
-  flex-direction:column;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
   align-items:center;
-  justify-content:center;
-  gap:14px;
-  padding:2px 2px 22px;
+  justify-content:initial;
+  gap:0;
+  min-height:44px;
+  padding:0 2px 12px;
 }
-.brand-wrap{gap:8px}
-.brand-mark{width:32px;height:32px;font-size:19px}
-.brand{font-size:23px;letter-spacing:-.7px}
-.motto{font-size:9px;margin-top:3px}
+.brand-wrap{grid-column:1;justify-self:start;gap:8px}
+.brand-mark{width:30px;height:30px;font-size:18px}
+.brand{font-size:22px;letter-spacing:-.7px}
+.motto{font-size:9px;margin-top:2px}
 .date{
+  grid-column:2;
+  grid-row:1;
+  justify-self:center;
   min-width:0;
   width:max-content;
-  max-width:100%;
+  max-width:none;
   text-align:center;
-  padding:10px 20px 11px;
+  padding:7px 13px 8px;
   border:1px solid #d5dfd2;
-  border-radius:15px;
+  border-radius:12px;
   background:var(--sage);
-  box-shadow:0 4px 12px rgba(18,60,46,.07);
+  box-shadow:0 3px 9px rgba(18,60,46,.06);
 }
-.weekday{font-size:25px;color:var(--forest);font-weight:600}
-.full-date{font-size:12px;color:#526b5b;margin-top:4px}
-
+.weekday{font-size:21px;line-height:1.05;color:var(--forest);font-weight:600}
+.full-date{font-size:11px;color:#526b5b;margin-top:3px}
+.reading-area{padding-top:8px}
+@media(max-width:480px){
+  header{padding:0 0 10px;min-height:42px}
+  .brand-wrap{gap:6px}
+  .brand-mark{width:28px;height:28px;font-size:17px}
+  .brand{font-size:20px}
+  .motto{font-size:8px}
+  .date{padding:6px 10px 7px}
+  .weekday{font-size:19px}
+  .full-date{font-size:10px;margin-top:2px}
+  .reading-area{padding-top:8px}
+}
 </style>
 </head>
 
