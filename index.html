@@ -74,7 +74,6 @@ progress::-webkit-progress-bar{background:var(--line);border-radius:5px}progress
 </header>
 
 <div id="home">
- <section class="card"><div class="level"><b id="levelName"></b><span id="levelXp"></span></div><div class="xp"><i id="xpBar"></i></div></section>
  <nav class="day"><button id="prev" aria-label="Previous day">‹</button><h1 id="title"></h1><button id="next" aria-label="Next day">›</button></nav>
  <div class="segments" id="segments" aria-hidden="true"></div>
  <div id="list"></div>
@@ -84,6 +83,7 @@ progress::-webkit-progress-bar{background:var(--line);border-radius:5px}progress
 </div>
 
 <div id="page" hidden>
+ <section class="card"><div class="level"><b id="levelName"></b><span id="levelXp"></span></div><div class="xp"><i id="xpBar"></i></div></section>
  <section class="card">
   <div class="line"><span>Daily goal (minutes)</span><span class="step"><button data-for="goal" data-by="-5" aria-label="Lower goal">−</button><output id="goal">0</output><button data-for="goal" data-by="5" aria-label="Raise goal">+</button></span></div>
   <div id="totals"></div>
