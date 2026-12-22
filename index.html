@@ -59,6 +59,7 @@ h1{font:400 24px Georgia,serif;margin:0}
 .step{display:flex;align-items:center;gap:2px}.step button{border-radius:50%;background:var(--soft);color:var(--accent);font-size:21px}.step output{min-width:40px;text-align:center;font-weight:600}
 summary{cursor:pointer;list-style:none;min-height:32px;line-height:32px;color:var(--accent);font-weight:600;text-align:center}
 textarea{width:100%;min-height:130px;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:16px/1.5 Georgia,serif}
+#saveBtn{display:block;margin:8px 0 0 auto;padding:0 22px;border-radius:22px;background:var(--accent);color:var(--card);font-weight:600}
 h2{font:400 19px Georgia,serif;margin:22px 0 8px}
 .badges{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .badge{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px;color:var(--mute);font-size:12px}
@@ -90,7 +91,7 @@ progress::-webkit-progress-bar{background:var(--line);border-radius:5px}progress
  <div id="list"></div>
  <button id="missed"></button>
  <section class="card"><div class="line" style="border:0"><span>Minutes read today</span><span class="step"><button data-for="time" data-by="-5" aria-label="5 minutes less read">−</button><output id="time">0</output><button data-for="time" data-by="5" aria-label="5 minutes more read">+</button></span></div></section>
- <details class="card"><summary>Note or prayer</summary><textarea id="notes" aria-label="Note or prayer" placeholder="What stood out?"></textarea></details>
+ <details class="card"><summary>Note or prayer</summary><textarea id="notes" aria-label="Note or prayer" placeholder="What stood out?"></textarea><button type="button" id="saveBtn">Save</button></details>
 </div>
 
 <div id="page" hidden>
@@ -120,7 +121,7 @@ if(!Array.isArray(state.checked))state.checked=[];
 if(!state.daily)state.daily={};
 if(!Array.isArray(state.active))state.active=[];
 const done=new Set(state.checked);
-function save(){state.checked=[...done];try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast("Could not save on this device")}}
+function save(){state.checked=[...done];try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){toast("Could not save on this device");return false}}
 const offset=()=>Math.round((date(iso(new Date()))-date(PLAN[0].date))/86400000);
 const clamp=n=>Math.max(0,Math.min(PLAN.length-1,n));
 let today=iso(new Date()),day=clamp(offset()),atToday=true,timer;
@@ -187,7 +188,7 @@ function render(){
  header();
 }
 function loadNote(){const e=state.daily[today]||{};$("notes").value=e.notes||"";$("time").value=mins(e)}
-function saveNote(){state.daily[today]={time:$("time").value||"0",notes:$("notes").value};save();header()}
+function saveNote(){state.daily[today]={time:$("time").value||"0",notes:$("notes").value};const ok=save();header();return ok}
 const line=(a,b)=>{const d=el("div","line");d.append(el("span","",a),el("span","",b));return d};
 function stats(){
  const {chapters,full}=score(),s=streaks(),entries=Object.entries(state.daily),total=entries.reduce((n,[,e])=>n+mins(e),0),goal=Number(state.goal)||0;
@@ -253,6 +254,7 @@ $("install").onclick=async()=>{
 };
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("notes").oninput=saveNote;
+$("saveBtn").onclick=()=>{if(saveNote())toast("Saved")};
 const go=n=>{day=clamp(n);atToday=false;render()};
 const goToday=()=>{day=clamp(offset());atToday=true;render()};
 $("prev").onclick=()=>go(day-1);
